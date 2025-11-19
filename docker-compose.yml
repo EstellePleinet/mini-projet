@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pwd
+      POSTGRES_DB: stories
+    ports:
+      - "5432:5432"  # optionnel : exposer au système hôte (utile pour debug)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./images:/app/images
+    environment:
+      OLLAMA_BASE_URL: "http://ollama:11434"
+      DB_HOST: "db"
+      DB_PORT: "5432"
+      DB_NAME: "stories"
+      DB_USER: "user"
+      DB_PASSWORD: "pwd"
+      VISION_MODEL: "llama3.2-vision"
+      OLLAMA_MODEL: "llama3.2-vision"
+      CLEAR_TOKEN: "secret123"
+    depends_on:
+      - db
+      - ollama
+
+volumes:
+  pgdata:
+  ollama-data:
